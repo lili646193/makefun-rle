@@ -9,7 +9,9 @@ def encode(data):
     n = len(data)
     if n == 0:
         return bytearray()
-    if data.count(data[:1]) == n:
+    if n == 1:
+        return bytearray((data[0], 49))
+    if data[0] == data[-1] and data.count(data[0]) == n:
         return bytearray(data[:1] + str(n).encode())
 
     it = iter(data)
@@ -25,7 +27,7 @@ def encode(data):
             cnt += 1
         else:
             if cnt == 1:
-                extend(pair1[prev])
+                out += pair1[prev]
             else:
                 append(prev)
                 if cnt < 33:
@@ -35,7 +37,7 @@ def encode(data):
             prev = b
             cnt = 1
     if cnt == 1:
-        extend(pair1[prev])
+        out += pair1[prev]
     else:
         append(prev)
         if cnt < 33:
@@ -54,8 +56,10 @@ def _strip_eol(data):
 
 
 def main():
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        name = os.listdir("/input")[0]
+        name = os.listdir(input_dir)[0]
     except OSError:
         data = _strip_eol(sys.stdin.buffer.readline())
         out = encode(data)
@@ -63,11 +67,11 @@ def main():
         w(out)
         w(b"\n")
     else:
-        with open("/input/" + name, "rb") as f:
+        with open(input_dir + "/" + name, "rb") as f:
             data = f.read()
         data = _strip_eol(data)
         out = encode(data)
-        with open("/output/" + name[:-2] + "out", "wb") as f:
+        with open(output_dir + "/" + name[:-2] + "out", "wb") as f:
             f.write(out)
 
 
